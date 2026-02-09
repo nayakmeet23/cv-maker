@@ -1,0 +1,27 @@
+# Core dependencies
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-dotenv==1.0.1
+
+# Database
+sqlalchemy==2.0.36
+alembic==1.14.0
+
+# Templates and static files
+jinja2==3.1.5
+
+# PDF/DOCX export
+reportlab==4.2.5
+python-docx==1.1.2
+
+# Validation and type hints
+pydantic==2.10.4
+
+# Email validation
+email-validator==2.2.0
+
+# Authentication
+passlib[bcrypt]==1.7.4
+python-jose[cryptography]==3.3.0
+python-multipart==0.0.9
+pydantic-settings==2.1.0

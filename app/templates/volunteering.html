@@ -1,0 +1,444 @@
+{% extends "base_sidebar.html" %}
+
+{% block title %}Volunteering - CV Maker{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>❤️ Volunteering</h1>
+                <p class="subtitle">Community service and volunteer work</p>
+            </div>
+            <button class="btn btn-primary" onclick="openVolModal()">
+                ➕ Add Volunteering
+            </button>
+        </div>
+    </div>
+
+    <!-- Volunteering List -->
+    <div id="volList" class="vol-list"></div>
+</div>
+
+<!-- Add Volunteering Modal -->
+<div id="volModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add Volunteering</h2>
+            <button onclick="closeVolModal()" class="btn-close">✕</button>
+        </div>
+
+        <div class="modal-body">
+            <form id="volForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="vol_org">Organization *</label>
+                        <input type="text" id="vol_org" required placeholder="e.g. Red Cross">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vol_role">Role Title *</label>
+                        <input type="text" id="vol_role" required placeholder="e.g. Volunteer Coordinator">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="vol_type">Type *</label>
+                        <select id="vol_type" required>
+                            <option value="NGO">NGO</option>
+                            <option value="Community">Community</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Open-source">Open-source</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vol_location">Location</label>
+                        <input type="text" id="vol_location" placeholder="e.g. Local Community Center">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="vol_start">Start Date *</label>
+                        <input type="date" id="vol_start" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vol_end">End Date</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="date" id="vol_end">
+                            <label
+                                style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.9rem; cursor: pointer; white-space: nowrap;">
+                                <input type="checkbox" id="vol_current" onchange="toggleEndDate()"> Current
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="vol_summary">Summary (Optional)</label>
+                    <textarea id="vol_summary" rows="2" placeholder="Brief description..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" onclick="closeVolModal()" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">💾 Save Volunteering</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Manage Bullets Modal -->
+<div id="bulletsModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Achievements / Responsibilities</h2>
+            <button onclick="closeBulletsModal()" class="btn-close">✕</button>
+        </div>
+
+        <div class="modal-body">
+            <h4 id="bulletsModalSubtitle" style="margin-top: 0; color: var(--gray-600);"></h4>
+
+            <div class="add-bullet-form">
+                <input type="text" id="new_bullet_text" placeholder="Add a new bullet point...">
+                <button onclick="addBullet()" class="btn btn-primary">Add</button>
+            </div>
+
+            <div id="bulletsList" class="bullets-list"></div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    requireAuth();
+
+    let allVolunteering = [];
+    let currentVolId = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadVolunteering();
+    });
+
+    async function loadVolunteering() {
+        try {
+            const response = await authFetch('/api/v1/volunteering?active=true');
+            const data = await response.json();
+            if (data.success) {
+                allVolunteering = data.data || [];
+                // Sort by start date descending
+                allVolunteering.sort((a, b) => new Date(b.start_date) - new Date(a.start_date));
+                renderVolunteering();
+            }
+        } catch (error) {
+            console.error('Error loading volunteering:', error);
+            CVMaker.showNotification('Failed to load volunteering', 'error');
+        }
+    }
+
+    function renderVolunteering() {
+        const container = document.getElementById('volList');
+
+        if (allVolunteering.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <p>No volunteering added yet. Giving back looks good on a CV!</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = allVolunteering.map(vol => `
+            <div class="card vol-card">
+                <div class="vol-header">
+                    <div>
+                        <h3 class="vol-role">${vol.role_title}</h3>
+                        <div class="vol-org">
+                            ${vol.organization} • <span class="badge badge-secondary">${formatType(vol.volunteering_type)}</span>
+                        </div>
+                    </div>
+                    <div class="vol-actions">
+                        <button onclick="editVolunteering(${vol.id})" class="btn btn-sm btn-secondary">✏️ Edit</button>
+                        <button onclick="openBulletsModal(${vol.id})" class="btn btn-sm btn-secondary">📝 Responsibilities</button>
+                        <button onclick="deleteVolunteering(${vol.id})" class="btn btn-sm btn-danger">🗑️ Delete</button>
+                    </div>
+                </div>
+                
+                <div class="vol-meta">
+                    <span>📍 ${vol.location || 'Remote'}</span>
+                    <span>📅 ${formatDate(vol.start_date)} - ${vol.end_date ? formatDate(vol.end_date) : 'Present'}</span>
+                </div>
+
+                ${vol.summary ? `<p class="vol-summary">${vol.summary}</p>` : ''}
+
+                ${vol.bullets && vol.bullets.length > 0 ? `
+                    <ul class="vol-bullets">
+                        ${vol.bullets.filter(b => b.is_active).map(b => `<li>${b.bullet_text}</li>`).join('')}
+                    </ul>
+                ` : ''}
+            </div>
+        `).join('');
+    }
+
+    // Modal & Form Logic
+    function openVolModal(volId = null) {
+        const modal = document.getElementById('volModal');
+        const form = document.getElementById('volForm');
+        const title = document.getElementById('modalTitle');
+
+        form.reset();
+        currentVolId = volId;
+
+        if (volId) {
+            title.textContent = 'Edit Volunteering';
+            const vol = allVolunteering.find(v => v.id === volId);
+            if (vol) {
+                document.getElementById('vol_org').value = vol.organization;
+                document.getElementById('vol_role').value = vol.role_title;
+                document.getElementById('vol_type').value = vol.volunteering_type;
+                document.getElementById('vol_location').value = vol.location || '';
+                document.getElementById('vol_start').value = vol.start_date;
+                document.getElementById('vol_summary').value = vol.summary || '';
+
+                if (vol.end_date) {
+                    document.getElementById('vol_end').value = vol.end_date;
+                    document.getElementById('vol_current').checked = false;
+                } else {
+                    document.getElementById('vol_current').checked = true;
+                }
+                toggleEndDate();
+            }
+        } else {
+            title.textContent = 'Add Volunteering';
+            document.getElementById('vol_current').checked = true;
+            toggleEndDate();
+        }
+
+        modal.style.display = 'flex';
+    }
+
+    function editVolunteering(id) {
+        openVolModal(id);
+    }
+
+    function closeVolModal() {
+        document.getElementById('volModal').style.display = 'none';
+    }
+
+    function toggleEndDate() {
+        const isCurrent = document.getElementById('vol_current').checked;
+        const endDateInput = document.getElementById('vol_end');
+        endDateInput.disabled = isCurrent;
+        if (isCurrent) endDateInput.value = '';
+    }
+
+    document.getElementById('volForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = {
+            organization: document.getElementById('vol_org').value,
+            role_title: document.getElementById('vol_role').value,
+            volunteering_type: document.getElementById('vol_type').value,
+            location: document.getElementById('vol_location').value || null,
+            start_date: document.getElementById('vol_start').value,
+            end_date: document.getElementById('vol_current').checked ? null : document.getElementById('vol_end').value,
+            summary: document.getElementById('vol_summary').value || null
+        };
+
+        try {
+            let response;
+            if (currentVolId) {
+                response = await authFetch(`/api/v1/volunteering/${currentVolId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(formData)
+                });
+            } else {
+                response = await authFetch('/api/v1/volunteering', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+            }
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    closeVolModal();
+                    await loadVolunteering();
+                    const msg = currentVolId ? 'Volunteering updated successfully' : 'Volunteering added successfully';
+                    CVMaker.showNotification(msg, 'success');
+
+                    if (!currentVolId && confirm('Volunteering added! Add detailed responsibilities or achievements now?')) {
+                        openBulletsModal(data.data.id);
+                    }
+                } else {
+                    CVMaker.showNotification('Failed: ' + (data.message || data.error), 'error');
+                }
+            } else {
+                CVMaker.showNotification('Error saving volunteering', 'error');
+            }
+        } catch (error) {
+            console.error('Error saving volunteering:', error);
+            CVMaker.showNotification('Failed to save volunteering', 'error');
+        }
+    });
+
+    async function deleteVolunteering(id) {
+        if (!confirm('Delete this volunteering entry?')) return;
+
+        try {
+            const response = await authFetch(`/api/v1/volunteering/${id}`, { method: 'DELETE' });
+            if ((await response.json()).success) {
+                await loadVolunteering();
+                CVMaker.showNotification('Volunteering deleted', 'success');
+            }
+        } catch (error) {
+            CVMaker.showNotification('Failed to delete volunteering', 'error');
+        }
+    }
+
+    // Bullets Modal
+    function openBulletsModal(volId) {
+        currentVolId = volId;
+        const vol = allVolunteering.find(v => v.id === volId);
+        if (!vol) return;
+
+        document.getElementById('bulletsModalSubtitle').textContent = `${vol.role_title} at ${vol.organization}`;
+        document.getElementById('bulletsModal').style.display = 'flex';
+        renderBulletsList(vol.bullets || []);
+    }
+
+    function closeBulletsModal() {
+        document.getElementById('bulletsModal').style.display = 'none';
+        currentVolId = null;
+    }
+
+    function renderBulletsList(bullets) {
+        const container = document.getElementById('bulletsList');
+        if (bullets.length === 0) {
+            container.innerHTML = '<p class="text-muted">No bullets added yet.</p>';
+            return;
+        }
+
+        container.innerHTML = bullets.map(b => `
+            <div class="bullet-item">
+                <span>${b.bullet_text}</span>
+                <!-- API does not explicitly show DELETE endpoint for bullet in snippet but likely exists or shared. 
+                     Wait, checking api/volunteering.py I only see create, list, add_bullet, delete_volunteering. 
+                     There is NO delete_bullet exposed in that file! 
+                     I will hide delete button for now. -->
+            </div>
+        `).join('');
+    }
+
+    async function addBullet() {
+        const input = document.getElementById('new_bullet_text');
+        const text = input.value.trim();
+        if (!text) return;
+
+        try {
+            const response = await authFetch(`/api/v1/volunteering/${currentVolId}/bullets`, {
+                method: 'POST',
+                body: JSON.stringify({ bullet_text: text })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                input.value = '';
+                await loadVolunteering();
+                const updatedVol = allVolunteering.find(v => v.id === currentVolId);
+                renderBulletsList(updatedVol.bullets);
+                CVMaker.showNotification('Bullet added', 'success');
+            }
+        } catch (error) {
+            CVMaker.showNotification('Failed to add bullet', 'error');
+        }
+    }
+
+    // Helpers
+    function formatDate(dateStr) {
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+    }
+
+    function formatType(type) {
+        return type.charAt(0).toUpperCase() + type.slice(1);
+    }
+</script>
+
+<style>
+    .vol-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .vol-card {
+        padding: 1.5rem;
+        border-left: 4px solid var(--primary-500);
+    }
+
+    .vol-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+    }
+
+    .vol-role {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .vol-org {
+        color: var(--gray-700);
+        font-weight: 500;
+    }
+
+    .vol-meta {
+        display: flex;
+        gap: 1rem;
+        color: var(--gray-600);
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+
+    .vol-summary {
+        color: var(--gray-700);
+        margin-bottom: 1rem;
+    }
+
+    .vol-bullets {
+        padding-left: 1.5rem;
+        color: var(--gray-700);
+        margin: 0;
+    }
+
+    .add-bullet-form {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .add-bullet-form input {
+        flex: 1;
+        padding: 0.5rem;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-sm);
+    }
+
+    .bullet-item {
+        padding: 0.5rem;
+        background: var(--gray-50);
+        border-radius: var(--radius-sm);
+        margin-bottom: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+    }
+</style>
+{% endblock %}

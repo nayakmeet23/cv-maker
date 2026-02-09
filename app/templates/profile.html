@@ -1,0 +1,124 @@
+{% extends "base_sidebar.html" %}
+
+{% block title %}Profile - CV Maker{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>👤 Your Profile</h1>
+        <p class="subtitle">Manage your personal information</p>
+    </div>
+
+    <div class="card">
+        <form id="profileForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="full_name">Full Name *</label>
+                    <input type="text" id="full_name" name="full_name" required placeholder="John Smith">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" required placeholder="john.smith@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone *</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+44 7700 900000">
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location *</label>
+                    <input type="text" id="location" name="location" required placeholder="London, UK">
+                </div>
+
+                <div class="form-group">
+                    <label for="linkedin_url">LinkedIn URL</label>
+                    <input type="url" id="linkedin_url" name="linkedin_url"
+                        placeholder="https://linkedin.com/in/yourprofile">
+                </div>
+
+                <div class="form-group">
+                    <label for="portfolio_url">Portfolio URL</label>
+                    <input type="url" id="portfolio_url" name="portfolio_url" placeholder="https://yourportfolio.com">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    💾 Save Profile
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/js/auth.js"></script>
+<script>
+    // Protect this page - redirect to login if not authenticated
+    requireAuth();
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const form = document.getElementById('profileForm');
+
+        // Load existing profile
+        await loadProfile();
+
+        // Handle form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await saveProfile();
+        });
+    });
+
+    async function loadProfile() {
+        try {
+            const response = await authFetch('/api/v1/profile');
+            const data = await response.json();
+
+            if (data.success && data.data) {
+                // Populate form with existing data
+                const profile = data.data;
+                document.getElementById('full_name').value = profile.full_name || '';
+                document.getElementById('email').value = profile.email || '';
+                document.getElementById('phone').value = profile.phone || '';
+                document.getElementById('location').value = profile.location || '';
+                document.getElementById('linkedin_url').value = profile.linkedin_url || '';
+                document.getElementById('portfolio_url').value = profile.portfolio_url || '';
+            }
+        } catch (error) {
+            console.error('Error loading profile:', error);
+            CVMaker.notify.error('Failed to load profile');
+        }
+    }
+
+    async function saveProfile() {
+        const formData = {
+            full_name: document.getElementById('full_name').value,
+            email: document.getElementById('email').value,
+            phone: document.getElementById('phone').value,
+            location: document.getElementById('location').value,
+            linkedin_url: document.getElementById('linkedin_url').value || null,
+            portfolio_url: document.getElementById('portfolio_url').value || null
+        };
+
+        try {
+            const response = await authFetch('/api/v1/profile', {
+                method: 'PUT',
+                body: JSON.stringify(formData)
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                CVMaker.notify.success(data.message || 'Profile saved successfully!');
+            } else {
+                CVMaker.notify.error(data.error || 'Failed to save profile');
+            }
+        } catch (error) {
+            console.error('Error saving profile:', error);
+            CVMaker.notify.error('An error occurred while saving your profile');
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  cv-tailor:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: cv-maker-app
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount app code for hot-reload during development
+      - ./app:/app/app
+      # Persist SQLite database
+      - ./data:/app/data
+      # Persist generated CV exports
+      - ./app/exports:/app/app/exports
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped

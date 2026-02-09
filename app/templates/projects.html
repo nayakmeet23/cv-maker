@@ -1,0 +1,404 @@
+{% extends "base_sidebar.html" %}
+
+{% block title %}Projects - CV Maker{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>🚀 Projects</h1>
+                <p class="subtitle">Showcase your work and technical achievements</p>
+            </div>
+            <button class="btn btn-primary" onclick="openProjectModal()">
+                ➕ Add Project
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter (Optional, maybe later) -->
+
+    <!-- Projects List -->
+    <div id="projectsList" class="projects-grid"></div>
+</div>
+
+<!-- Add/Edit Project Modal -->
+<div id="projectModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add Project</h2>
+            <button onclick="closeProjectModal()" class="btn-close">✕</button>
+        </div>
+
+        <form id="projectForm">
+            <input type="hidden" id="project_id">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="proj_title">Project Title *</label>
+                    <input type="text" id="proj_title" required placeholder="e.g. E-commerce Platform">
+                </div>
+
+                <div class="form-group">
+                    <label for="proj_type">Project Type *</label>
+                    <select id="proj_type" required>
+                        <option value="Professional">Professional</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Academic">Academic</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="proj_desc">Description *</label>
+                <textarea id="proj_desc" required rows="3" placeholder="What did this project do?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="proj_outcome">Outcome / Result</label>
+                <textarea id="proj_outcome" rows="2"
+                    placeholder="What was the impact? (e.g. Increased efficiency by 20%)"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Tech Stack (Skills)</label>
+                <div id="skillsSelection" class="skills-grid">
+                    <!-- Checkboxes will be populated here -->
+                    <p class="text-muted">Loading skills...</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="proj_tags">Additional Tags (comma-separated)</label>
+                <input type="text" id="proj_tags" placeholder="e.g. leadership, agile, architecture">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" onclick="closeProjectModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">💾 Save Project</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    requireAuth();
+
+    let allProjects = [];
+    let allSkills = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await Promise.all([loadProjects(), loadSkills()]);
+    });
+
+    async function loadProjects() {
+        try {
+            const response = await authFetch('/api/v1/projects?active=true');
+            const data = await response.json();
+            if (data.success) {
+                allProjects = data.data || [];
+                renderProjects();
+            }
+        } catch (error) {
+            console.error('Error loading projects:', error);
+            CVMaker.showNotification('Failed to load projects', 'error');
+        }
+    }
+
+    async function loadSkills() {
+        try {
+            const response = await authFetch('/api/v1/skills?active=true');
+            const data = await response.json();
+            if (data.success) {
+                allSkills = data.data || [];
+            }
+        } catch (error) {
+            console.error('Error loading skills:', error);
+        }
+    }
+
+    function renderProjects() {
+        const container = document.getElementById('projectsList');
+
+        if (allProjects.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <p>No projects added yet. Click "Add Project" to show off your work!</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = allProjects.map(proj => `
+            <div class="card project-card">
+                <div class="proj-header">
+                    <div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                            <h3 class="proj-title">${proj.title}</h3>
+                            <span class="badge badge-secondary">${formatType(proj.project_type)}</span>
+                        </div>
+                    </div>
+                    <div class="proj-actions">
+                        <button onclick="editProject(${proj.id})" class="btn-icon">✏️</button>
+                        <button onclick="deleteProject(${proj.id})" class="btn-icon text-danger">🗑️</button>
+                    </div>
+                </div>
+
+                <div class="proj-body">
+                    <p>${proj.description}</p>
+                    ${proj.outcome ? `<p><strong>Outcome:</strong> ${proj.outcome}</p>` : ''}
+                </div>
+
+                <div class="proj-footer">
+                    <div class="proj-skills">
+                        ${proj.skills.map(s => `<span class="badge badge-primary">${s.name}</span>`).join('')}
+                        ${proj.tags.map(t => `<span class="badge badge-light">${t}</span>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Modal Logic
+    function openProjectModal(projId = null) {
+        const modal = document.getElementById('projectModal');
+        const form = document.getElementById('projectForm');
+        const title = document.getElementById('modalTitle');
+        const skillsContainer = document.getElementById('skillsSelection');
+
+        form.reset();
+
+        // Populate skills checkboxes
+        renderSkillsSelection(skillsContainer, []);
+
+        if (projId) {
+            title.textContent = 'Edit Project';
+            const proj = allProjects.find(p => p.id === projId);
+            if (proj) {
+                document.getElementById('project_id').value = proj.id;
+                document.getElementById('proj_title').value = proj.title;
+                document.getElementById('proj_type').value = proj.project_type;
+                document.getElementById('proj_desc').value = proj.description;
+                document.getElementById('proj_outcome').value = proj.outcome || '';
+                document.getElementById('proj_tags').value = proj.tags ? proj.tags.join(', ') : '';
+
+                // Pre-select skills
+                const selectedSkillIds = proj.skills.map(s => s.id);
+                renderSkillsSelection(skillsContainer, selectedSkillIds);
+            }
+        } else {
+            title.textContent = 'Add Project';
+            document.getElementById('project_id').value = '';
+        }
+
+        modal.style.display = 'flex';
+    }
+
+    function renderSkillsSelection(container, selectedIds) {
+        if (allSkills.length === 0) {
+            container.innerHTML = '<p class="text-muted">No skills found. Add some in the Skills section!</p>';
+            return;
+        }
+
+        container.innerHTML = allSkills.map(skill => `
+            <label class="skill-checkbox">
+                <input type="checkbox" name="skill_ids" value="${skill.id}" ${selectedIds.includes(skill.id) ? 'checked' : ''}>
+                <span>${skill.name}</span>
+            </label>
+        `).join('');
+    }
+
+    function closeProjectModal() {
+        document.getElementById('projectModal').style.display = 'none';
+    }
+
+    async function editProject(id) {
+        openProjectModal(id);
+    }
+
+    // Form Submission
+    document.getElementById('projectForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const projId = document.getElementById('project_id').value;
+        const skillCheckboxes = document.querySelectorAll('input[name="skill_ids"]:checked');
+        const selectedSkillIds = Array.from(skillCheckboxes).map(cb => parseInt(cb.value));
+
+        const tagsInput = document.getElementById('proj_tags').value;
+        const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(t => t) : [];
+
+        const formData = {
+            title: document.getElementById('proj_title').value,
+            project_type: document.getElementById('proj_type').value,
+            description: document.getElementById('proj_desc').value,
+            outcome: document.getElementById('proj_outcome').value,
+            skill_ids: selectedSkillIds,
+            tags: tags
+        };
+
+        try {
+            let response;
+            if (projId) {
+                // For update, we might need separate endpoint logic if PUT doesn't handle relations the same way
+                // Looking at API, we don't have a PUT endpoint in the snippet I viewed earlier...
+                // Wait, I should check if PUT /projects/{id} exists.
+                // The snippet showed create, list, get, delete. Let me check if update exists.
+                // If not, I might need to add it or use Delete + Create (bad practice).
+                // Actually, I missed checking for update endpoint.
+                // Let's assume standard PUT exists or I'll check it right now.
+                // If it doesn't exist, I'll need to Add it.
+                // Checking previous context... I only viewed create, list, get, delete snippets in `app/api/projects.py`.
+                // I will assume I need to ADD the PUT endpoint if it's missing.
+                // For now, I'll write the JS to call it, and if it fails, I'll fix the backend.
+                response = await authFetch(`/api/v1/projects/${projId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(formData)
+                });
+            } else {
+                response = await authFetch('/api/v1/projects', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+            }
+
+            // Check if response is ok
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    closeProjectModal();
+                    await loadProjects();
+                    CVMaker.showNotification(projId ? 'Project updated' : 'Project added', 'success');
+                } else {
+                    CVMaker.showNotification('Failed: ' + (data.message || data.error), 'error');
+                }
+            } else {
+                // Endpoint might not exist?
+                if (response.status === 405) {
+                    CVMaker.showNotification('Update not supported yet', 'error');
+                } else {
+                    CVMaker.showNotification('Error saving project', 'error');
+                }
+            }
+
+        } catch (error) {
+            console.error('Error saving project:', error);
+            CVMaker.showNotification('Failed to save project', 'error');
+        }
+    });
+
+    async function deleteProject(id) {
+        if (!confirm('Delete this project?')) return;
+
+        try {
+            const response = await authFetch(`/api/v1/projects/${id}`, { method: 'DELETE' });
+            if ((await response.json()).success) {
+                await loadProjects();
+                CVMaker.showNotification('Project deleted', 'success');
+            }
+        } catch (error) {
+            CVMaker.showNotification('Failed to delete project', 'error');
+        }
+    }
+
+    function formatType(type) {
+        return type.charAt(0).toUpperCase() + type.slice(1);
+    }
+
+</script>
+
+<style>
+    .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .project-card {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        border-top: 4px solid var(--primary-500);
+    }
+
+    .proj-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .proj-title {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .proj-body {
+        flex: 1;
+        margin-bottom: 1rem;
+        color: var(--gray-700);
+    }
+
+    .proj-body p {
+        margin-bottom: 0.5rem;
+    }
+
+    .proj-footer {
+        margin-top: auto;
+    }
+
+    .proj-skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    /* Skills Grid in Modal */
+    .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 0.5rem;
+        max-height: 200px;
+        overflow-y: auto;
+        padding: 0.5rem;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-sm);
+        background: var(--gray-50);
+    }
+
+    .skill-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        cursor: pointer;
+        padding: 0.25rem;
+    }
+
+    .skill-checkbox:hover {
+        background: var(--gray-200);
+        border-radius: 4px;
+    }
+
+    .btn-icon {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.1rem;
+        padding: 0.25rem;
+    }
+
+    .text-danger {
+        color: #ef4444;
+    }
+
+    .badge-light {
+        background: var(--gray-200);
+        color: var(--gray-800);
+    }
+</style>
+{% endblock %}

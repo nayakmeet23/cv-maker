@@ -1,0 +1,278 @@
+{% extends "base_sidebar.html" %}
+
+{% block title %}Certifications - CV Maker{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>🏆 Certifications</h1>
+                <p class="subtitle">Manage your professional certifications and licenses</p>
+            </div>
+            <button class="btn btn-primary" onclick="openCertModal()">
+                ➕ Add Certification
+            </button>
+        </div>
+    </div>
+
+    <!-- Certifications List -->
+    <div id="certList" class="cert-grid"></div>
+</div>
+
+<!-- Add/Edit Certification Modal -->
+<div id="certModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add Certification</h2>
+            <button onclick="closeCertModal()" class="btn-close">✕</button>
+        </div>
+
+        <form id="certForm">
+            <input type="hidden" id="cert_id">
+
+            <div class="form-group">
+                <label for="cert_name">Certification Name *</label>
+                <input type="text" id="cert_name" required placeholder="e.g. AWS Certified Solutions Architect">
+            </div>
+
+            <div class="form-group">
+                <label for="cert_issuer">Issuing Organization *</label>
+                <input type="text" id="cert_issuer" required placeholder="e.g. Amazon Web Services">
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="cert_year">Year *</label>
+                    <input type="number" id="cert_year" required min="1900" max="2100" placeholder="e.g. 2024">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cert_url">Credential URL (Optional)</label>
+                <input type="url" id="cert_url" placeholder="https://...">
+            </div>
+
+            <!-- Skills could be added here similar to Projects if needed, but keeping it simple for now as per schema -->
+
+            <div class="modal-actions">
+                <button type="button" onclick="closeCertModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">💾 Save Certification</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    requireAuth();
+
+    let allCerts = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadCerts();
+    });
+
+    async function loadCerts() {
+        try {
+            const response = await authFetch('/api/v1/certifications?active=true');
+            const data = await response.json();
+            if (data.success) {
+                allCerts = data.data || [];
+                // Sort by year descending
+                allCerts.sort((a, b) => b.year - a.year);
+                renderCerts();
+            }
+        } catch (error) {
+            console.error('Error loading certifications:', error);
+            CVMaker.showNotification('Failed to load certifications', 'error');
+        }
+    }
+
+    function renderCerts() {
+        const container = document.getElementById('certList');
+
+        if (allCerts.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <p>No certifications added yet. Click "Add Certification" to highlight your credentials!</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = allCerts.map(cert => `
+            <div class="card cert-card">
+                <div class="cert-header">
+                    <div>
+                        <h3 class="cert-name">${cert.name}</h3>
+                        <div class="cert-issuer">${cert.issuer}</div>
+                    </div>
+                </div>
+                
+                <div class="cert-meta">
+                    <span class="badge badge-secondary">${cert.year}</span>
+                    ${cert.credential_url ?
+                `<a href="${cert.credential_url}" target="_blank" class="cert-link">🔗 View Credential</a>`
+                : ''}
+                </div>
+
+                <div class="cert-actions">
+                    <button onclick="editCert(${cert.id})" class="btn btn-sm btn-secondary">✏️ Edit</button>
+                    <button onclick="deleteCert(${cert.id})" class="btn btn-sm btn-danger">🗑️ Delete</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Modal Logic
+    function openCertModal(certId = null) {
+        const modal = document.getElementById('certModal');
+        const form = document.getElementById('certForm');
+        const title = document.getElementById('modalTitle');
+
+        form.reset();
+
+        if (certId) {
+            title.textContent = 'Edit Certification';
+            const cert = allCerts.find(c => c.id === certId);
+            if (cert) {
+                document.getElementById('cert_id').value = cert.id;
+                document.getElementById('cert_name').value = cert.name;
+                document.getElementById('cert_issuer').value = cert.issuer;
+                document.getElementById('cert_year').value = cert.year;
+                document.getElementById('cert_url').value = cert.credential_url || '';
+            }
+        } else {
+            title.textContent = 'Add Certification';
+            document.getElementById('cert_id').value = '';
+            document.getElementById('cert_year').value = new Date().getFullYear();
+        }
+
+        modal.style.display = 'flex';
+    }
+
+    function closeCertModal() {
+        document.getElementById('certModal').style.display = 'none';
+    }
+
+    async function editCert(id) {
+        openCertModal(id);
+    }
+
+    // Form Submission
+    document.getElementById('certForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const certId = document.getElementById('cert_id').value;
+        const formData = {
+            name: document.getElementById('cert_name').value,
+            issuer: document.getElementById('cert_issuer').value,
+            year: parseInt(document.getElementById('cert_year').value),
+            credential_url: document.getElementById('cert_url').value || null
+        };
+
+        try {
+            let response;
+            if (certId) {
+                response = await authFetch(`/api/v1/certifications/${certId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(formData)
+                });
+            } else {
+                response = await authFetch('/api/v1/certifications', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+            }
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    closeCertModal();
+                    await loadCerts();
+                    CVMaker.showNotification(certId ? 'Certification updated' : 'Certification added', 'success');
+                } else {
+                    CVMaker.showNotification('Failed: ' + (data.message || data.error), 'error');
+                }
+            } else {
+                CVMaker.showNotification('Error saving certification', 'error');
+            }
+        } catch (error) {
+            console.error('Error saving certification:', error);
+            CVMaker.showNotification('Failed to save certification', 'error');
+        }
+    });
+
+    async function deleteCert(id) {
+        if (!confirm('Delete this certification?')) return;
+
+        try {
+            const response = await authFetch(`/api/v1/certifications/${id}`, { method: 'DELETE' });
+            if ((await response.json()).success) {
+                await loadCerts();
+                CVMaker.showNotification('Certification deleted', 'success');
+            }
+        } catch (error) {
+            CVMaker.showNotification('Failed to delete certification', 'error');
+        }
+    }
+
+</script>
+
+<style>
+    .cert-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .cert-card {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        border-left: 4px solid var(--primary-500);
+    }
+
+    .cert-header {
+        margin-bottom: 1rem;
+    }
+
+    .cert-name {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .cert-issuer {
+        color: var(--gray-600);
+        font-size: 0.95rem;
+    }
+
+    .cert-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .cert-link {
+        color: var(--primary-600);
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .cert-link:hover {
+        text-decoration: underline;
+    }
+
+    .cert-actions {
+        margin-top: auto;
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+    }
+</style>
+{% endblock %}

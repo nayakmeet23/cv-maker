@@ -1,0 +1,711 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Master Profile Management Module",
+        "description": "Implement the single source of truth for all user career data. Data is stored once and reused across unlimited CVs.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "details": "Implement profile management with metadata fields per PRD 5.1.1: Full Name, Email, Phone Number, Location (UK format: City, Country), LinkedIn URL (optional), GitHub / Portfolio URL (optional).",
+        "testStrategy": "Verify user can create/update profile with all fields; data persists and is reusable across CVs.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Design Database Schema for User Profile",
+            "description": "Define the database table structure to store all user profile information, including required and optional fields as specified in PRD 5.1.1. This will be the foundation for the single source of truth.",
+            "dependencies": [],
+            "details": "Create a SQL migration script or ORM model definition for the 'UserProfile' entity. Fields to include are: 'full_name' (string), 'email' (string, unique), 'phone_number' (string), 'city' (string), 'country' (string), 'linkedin_url' (string, nullable), 'github_portfolio_url' (string, nullable). Ensure appropriate data types, lengths, and constraints are applied.",
+            "status": "pending",
+            "testStrategy": "Review the generated schema definition for correctness, adherence to data types, constraints, and alignment with PRD 5.1.1 requirements. Perform a dry run of the migration."
+          },
+          {
+            "id": 2,
+            "title": "Develop Profile Management API Endpoints (CRUD)",
+            "description": "Implement the backend API endpoints necessary to perform Create, Read, Update, and Delete (CRUD) operations for the user's master profile data.",
+            "dependencies": [
+              1
+            ],
+            "details": "Develop RESTful API endpoints (e.g., POST /api/profile, GET /api/profile, PUT /api/profile, DELETE /api/profile) that interact with the 'UserProfile' database table. Ensure proper authentication and authorization mechanisms are integrated to protect user data.",
+            "status": "pending",
+            "testStrategy": "Use API testing tools like Postman or automated integration tests to verify that all CRUD operations function correctly. Test various scenarios including successful operations, invalid requests, and unauthorized access attempts."
+          },
+          {
+            "id": 3,
+            "title": "Implement Frontend User Profile Form",
+            "description": "Create the user interface components and forms that allow users to input, view, and edit their master profile information.",
+            "dependencies": [
+              2
+            ],
+            "details": "Develop a responsive UI form with input fields for Full Name, Email, Phone Number, City, Country, LinkedIn URL, and GitHub/Portfolio URL. Implement client-side logic to interact with the backend API endpoints for data submission and retrieval, displaying current profile data.",
+            "status": "pending",
+            "testStrategy": "Manually test the UI form for usability, responsiveness across different devices, and correct data submission/display. Verify that all fields are present, functional, and reflect changes made via the API."
+          },
+          {
+            "id": 4,
+            "title": "Implement Data Validation and Error Handling",
+            "description": "Add robust data validation logic on both the frontend and backend to ensure the integrity and correctness of user profile data, along with comprehensive error handling.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "On the backend, implement server-side validation rules for all profile fields (e.g., email format, phone number format, required fields, URL format). On the frontend, provide immediate feedback to the user for invalid inputs. Implement comprehensive error handling for API responses and display user-friendly messages for any issues encountered.",
+            "status": "pending",
+            "testStrategy": "Test with a variety of valid and invalid data for each field (e.g., incorrect email format, missing required fields, malformed URLs) to ensure validation rules are correctly enforced and appropriate, clear error messages are displayed to the user on both client and server sides."
+          },
+          {
+            "id": 5,
+            "title": "Ensure Profile Data Reusability for CVs",
+            "description": "Verify and implement mechanisms to ensure the master profile data can be seamlessly accessed and reused across multiple CVs or other modules that require user personal information, establishing it as the single source of truth.",
+            "dependencies": [
+              2
+            ],
+            "details": "Design and implement the data access layer or service that allows other modules (e.g., CV generation module, future modules) to fetch the stored user profile data efficiently. This might involve creating a dedicated service or utility function to retrieve the profile data in a standardized format for reuse.",
+            "status": "pending",
+            "testStrategy": "Create a simple test case or a dummy CV generation flow that attempts to retrieve and display the user's profile data. Confirm that the data is correctly fetched, formatted, and available for reuse by other modules, demonstrating the 'single source of truth' principle."
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Skill Module",
+        "description": "Represent skills in a structured, filterable format as part of the CV Module Repository.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "details": "Fields: Skill Name (e.g., Java, Python, SQL), Skill Category (Programming Language, Framework, Tool, Database, Soft Skill), Proficiency Level (Beginner / Intermediate / Advanced), Tags (free-text, multi-value), Active / Inactive flag (manual control).",
+        "testStrategy": "Verify skills can be CRUD with all fields; filterable by category, proficiency, and tags.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define Skill Module Data Model",
+            "description": "Create the database schema or data structure for the Skill module, including all specified fields and their types, ensuring proper constraints and relationships.",
+            "dependencies": [],
+            "details": "Define the 'Skill' entity with fields: 'name' (string, unique, e.g., Java), 'category' (enum: Programming Language, Framework, Tool, Database, Soft Skill), 'proficiencyLevel' (enum: Beginner, Intermediate, Advanced), 'tags' (array of strings, free-text, multi-value), and 'isActive' (boolean, manual control). Ensure appropriate data types and validation rules are applied.",
+            "status": "pending",
+            "testStrategy": "Review the defined schema or data structure for correctness, adherence to specified field types, enum values, uniqueness constraints, and overall data integrity."
+          },
+          {
+            "id": 2,
+            "title": "Implement Skill CRUD Operations",
+            "description": "Develop the backend logic to perform basic Create, Read, Update, and Delete (CRUD) operations for individual skill entities within the Skill module.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implement service layer methods and repository interactions for 'createSkill', 'getSkillById', 'getAllSkills', 'updateSkill', and 'deleteSkill'. Ensure that all fields defined in the data model (name, category, proficiencyLevel, tags, isActive) can be fully manipulated through these operations.",
+            "status": "pending",
+            "testStrategy": "Unit tests for each CRUD operation: verify successful creation, retrieval of single and multiple skills, update with various data changes, and deletion. Test edge cases such as creating a skill with an existing name or attempting to update/delete a non-existent skill."
+          },
+          {
+            "id": 3,
+            "title": "Implement Skill Filtering and Search Logic",
+            "description": "Develop the backend logic to enable filtering skills by category, proficiency level, and tags, and to support searching by skill name.",
+            "dependencies": [
+              2
+            ],
+            "details": "Extend the 'getAllSkills' method or create new methods to accept filtering parameters for 'category', 'proficiencyLevel', and 'tags'. Implement logic to search by 'name' (e.g., partial match, case-insensitive). Ensure the 'isActive' flag is respected in all filtering and search results.",
+            "status": "pending",
+            "testStrategy": "Unit tests for filtering by each criterion (category, proficiency, tags) individually and in combination. Test search by name, including partial matches and case insensitivity. Verify that the 'isActive' flag correctly filters out inactive skills from results."
+          },
+          {
+            "id": 4,
+            "title": "Develop Skill Module API Endpoints",
+            "description": "Create RESTful API endpoints to expose the CRUD, filtering, and search functionalities of the Skill module to client applications.",
+            "dependencies": [
+              3
+            ],
+            "details": "Design and implement API endpoints (e.g., POST /api/skills, GET /api/skills/{id}, GET /api/skills?category=X&proficiency=Y, PUT /api/skills/{id}, DELETE /api/skills/{id}) for managing skills. Implement request validation, proper HTTP status codes, and comprehensive error handling for all endpoints.",
+            "status": "pending",
+            "testStrategy": "Integration tests for all API endpoints using an API testing tool. Verify correct HTTP status codes for success and error scenarios, validate request/response payloads, and confirm that filtering and search parameters are correctly processed via the API."
+          },
+          {
+            "id": 5,
+            "title": "Integrate Skill Module with CV Module Repository",
+            "description": "Ensure the Skill module is properly integrated into the overall CV Module Repository, making its functionalities accessible and usable by other dependent modules.",
+            "dependencies": [
+              4
+            ],
+            "details": "This involves ensuring that the Skill module's data model and API are discoverable and callable by other modules (e.g., Project, Experience, Volunteering) that need to reference skills. Define clear interfaces or methods for other modules to link to and retrieve skill data (e.g., by skill ID or name).",
+            "status": "pending",
+            "testStrategy": "Verify that other modules (e.g., Project, Experience, Volunteering) can successfully reference and retrieve skill data through the implemented API/service layer. This may involve creating mock calls or simple integration tests from dependent modules to confirm connectivity and data retrieval."
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Experience Module",
+        "description": "Store professional experience in granular, selectable units with individually selectable bullets.",
+        "status": "pending",
+        "dependencies": [
+          2
+        ],
+        "priority": "high",
+        "details": "Main fields: Organization Name, Job Title, Employment Type (Internship / Part-time / Full-time / Volunteer), Location, Start Date – End Date, Experience Description (high-level summary). Experience Bullet Sub-Module: Bullet Text, Associated Skills (linked to Skill Module), Tags (e.g., backend, Java, REST, automation), Priority Flag (optional), Active / Inactive flag.",
+        "testStrategy": "Verify experience entries with bullets can be created; bullets link to skills; each bullet is individually selectable.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Experience Module - Main Fields",
+            "description": "Implement Organization Name, Job Title, Employment Type, Location, Start/End Date, Experience Description.",
+            "status": "pending",
+            "dependencies": [],
+            "priority": "high",
+            "details": "Store professional experience with: Organization Name, Job Title, Employment Type (Internship / Part-time / Full-time / Volunteer), Location, Start Date – End Date, Experience Description (high-level summary).",
+            "testStrategy": "Verify experience entries can be CRUD with all main fields."
+          },
+          {
+            "id": 2,
+            "title": "Experience Bullet Sub-Module",
+            "description": "Implement individually selectable bullets with linked skills.",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "priority": "high",
+            "details": "Each bullet: Bullet Text, Associated Skills (linked to Skill Module), Tags (e.g., backend, Java, REST, automation), Priority Flag (optional), Active / Inactive flag.",
+            "testStrategy": "Verify bullets can be added/edited; link to skills; individually selectable per CV."
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Project Module",
+        "description": "Capture academic or personal projects as reusable CV assets.",
+        "status": "pending",
+        "dependencies": [
+          2
+        ],
+        "priority": "high",
+        "details": "Fields: Project Title, Project Type (Academic / Personal / Professional), Description, Tech Stack (linked to Skill Module), Tags, Outcome / Impact (optional), Active / Inactive flag.",
+        "testStrategy": "Verify projects can be CRUD; tech stack links to Skill Module; reusable across CVs.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define Project Module Data Model",
+            "description": "Create the database schema and ORM model for the Project module, including all specified fields and relationships, especially the link to the Skill Module.",
+            "dependencies": [],
+            "details": "Define fields: Project Title (string), Project Type (enum: Academic, Personal, Professional), Description (text), Tech Stack (array of Skill IDs, foreign key to Skill Module), Tags (array of strings), Outcome / Impact (text, optional), Active / Inactive flag (boolean).",
+            "status": "pending",
+            "testStrategy": "Review schema definition for correctness, data types, constraints, and foreign key relationships with the Skill Module."
+          },
+          {
+            "id": 2,
+            "title": "Implement Project Module CRUD API Endpoints",
+            "description": "Develop the backend API endpoints for creating, reading, updating, and deleting project entries, ensuring proper data validation and handling of the Tech Stack link.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implement RESTful API endpoints: POST /projects (create), GET /projects (list all), GET /projects/{id} (get by ID), PUT /projects/{id} (update), DELETE /projects/{id} (delete). Ensure validation for all fields, especially that Tech Stack IDs correspond to existing skills.",
+            "status": "pending",
+            "testStrategy": "Use API testing tools (e.g., Postman) to verify all CRUD operations work as expected, including successful creation, retrieval, update, deletion, and error handling for invalid inputs or non-existent skill IDs."
+          },
+          {
+            "id": 3,
+            "title": "Develop Project Creation/Editing UI Form",
+            "description": "Create the frontend user interface for adding new projects and editing existing ones, including a dynamic selection component for Tech Stack linked to the Skill Module.",
+            "dependencies": [
+              2
+            ],
+            "details": "Build a form with input fields for Project Title, Project Type (dropdown), Description (textarea), Tags (multi-select/tag input), Outcome / Impact (textarea), Active / Inactive (toggle/checkbox). Implement a search/select component for Tech Stack that fetches and displays skills from the Skill Module.",
+            "status": "pending",
+            "testStrategy": "Manually test form submission, validation, and data persistence. Verify that Tech Stack selection correctly interacts with the Skill Module API and displays selected skills accurately."
+          },
+          {
+            "id": 4,
+            "title": "Implement Project Listing and Detail View",
+            "description": "Develop the frontend components to display a list of all projects and a detailed view for individual projects, showing all relevant information including linked skills.",
+            "dependencies": [
+              2
+            ],
+            "details": "Create a component to list projects, showing key information like title, type, and active status. Implement a separate component for a detailed view of a single project, displaying all its fields, including correctly rendered Tech Stack skills (names, not just IDs).",
+            "status": "pending",
+            "testStrategy": "Verify that all projects are listed correctly. Check that the detail view accurately displays all project information, including correctly rendered Tech Stack skill names and the status of the Active / Inactive flag."
+          },
+          {
+            "id": 5,
+            "title": "Refine Tech Stack Integration and Reusability Logic",
+            "description": "Ensure the 'Tech Stack' field is robustly integrated with the Skill Module for selection and display, and finalize the implementation of the 'Active / Inactive' flag for CV reusability.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "Review and refine the Tech Stack integration to ensure seamless fetching of skills for selection and accurate display of skill names in both edit and view modes. Implement the logic for the 'Active / Inactive' flag, which will determine if a project is available for selection in CV generation modules.",
+            "status": "pending",
+            "testStrategy": "Verify that selecting and deselecting skills for a project correctly updates the backend. Test toggling the 'Active / Inactive' flag and confirm its state is persisted and reflected in the UI, indicating its readiness for CV export logic."
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Certification & Training Module",
+        "description": "Manage certifications dynamically per role.",
+        "status": "pending",
+        "dependencies": [
+          2
+        ],
+        "priority": "high",
+        "details": "Fields: Certification Name, Issuing Organization, Year, Related Skills (linked), Credential URL (optional), Active / Inactive flag.",
+        "testStrategy": "Verify certifications can be CRUD; related skills link to Skill Module; selectable per role.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define Certification Module Database Schema and Model",
+            "description": "Create the database table and ORM model for the Certification & Training module, including fields for Certification Name, Issuing Organization, Year, Credential URL, and Active/Inactive flag. This forms the foundational data structure.",
+            "dependencies": [],
+            "details": "Design the `certifications` table with columns: `id` (primary key), `certification_name` (string, not null), `issuing_organization` (string, not null), `year` (integer, not null), `credential_url` (string, nullable), `is_active` (boolean, default true). Define the corresponding ORM model (e.g., using SQLAlchemy, Django ORM, etc.) and generate migration scripts.",
+            "status": "pending",
+            "testStrategy": "Verify table creation and column definitions by running database migrations. Write unit tests for the ORM model to ensure field types and constraints are correctly applied."
+          },
+          {
+            "id": 2,
+            "title": "Develop Certification Module Core CRUD API Endpoints",
+            "description": "Implement the RESTful API endpoints for creating, reading, updating, and deleting certification records. This will provide the basic interface for managing certification data.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create API routes for POST /certifications (create new), GET /certifications (list all), GET /certifications/{id} (retrieve by ID), PUT /certifications/{id} (update existing), and DELETE /certifications/{id} (delete). Ensure proper request validation, error handling, and standardized response formatting for all operations.",
+            "status": "pending",
+            "testStrategy": "Use API testing tools (e.g., Postman, Insomnia) or write integration tests to verify each CRUD operation. Test with valid and invalid data, edge cases (e.g., non-existent ID for GET/PUT/DELETE), and ensure data persistence."
+          },
+          {
+            "id": 3,
+            "title": "Implement Related Skills Linking with Skill Module",
+            "description": "Develop the functionality to link certifications to existing skills from the Skill Module (Task 2), allowing multiple skills to be associated with a single certification record.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Establish a many-to-many relationship between the `certifications` table and the `skills` table (from Task 2) using an appropriate join table (e.g., `certification_skills`). Extend the API endpoints (e.g., PUT/POST /certifications) to accept and manage an array of skill IDs. Implement logic to add, remove, and retrieve associated skills when a certification is created or updated.",
+            "status": "pending",
+            "testStrategy": "Verify that certifications can be successfully linked to multiple skills. Test retrieval of a certification includes its associated skills. Ensure skill links are correctly updated and deleted when the certification is modified or deleted."
+          },
+          {
+            "id": 4,
+            "title": "Develop Certification Management User Interface Components",
+            "description": "Build the front-end user interface components for displaying, adding, editing, and deleting certifications. This includes input forms for all attributes and a multi-select component for related skills.",
+            "dependencies": [
+              3
+            ],
+            "details": "Design and implement a form for creating/editing certifications, including input fields for Certification Name, Issuing Organization, Year, Credential URL, and an 'Active/Inactive' toggle. Integrate a multi-select dropdown or tag input for 'Related Skills' that fetches available skills from the Skill Module API. Display a list or table of existing certifications with options to edit or delete.",
+            "status": "pending",
+            "testStrategy": "Conduct UI testing to ensure forms submit correctly, data is displayed accurately, and skill selection/deselection works as expected. Verify client-side validation and proper interaction with the backend API for all CRUD operations."
+          },
+          {
+            "id": 5,
+            "title": "Implement Certification Role Selection and Activation Logic",
+            "description": "Develop the backend and frontend logic to enable certifications to be selected and associated with specific roles, and manage their active/inactive status, affecting visibility and applicability.",
+            "dependencies": [
+              4
+            ],
+            "details": "Extend the certification model or create a new linking table to associate certifications with roles (assuming a 'Role' entity exists or will be created in a separate module). Implement API endpoints to manage these associations. Ensure the 'Active / Inactive flag' is fully functional both in the API and UI, controlling the visibility and selection of certifications for different contexts or roles.",
+            "status": "pending",
+            "testStrategy": "Verify that certifications can be marked active/inactive and that this status correctly filters their visibility in the UI and API responses. Test the ability to associate certifications with different roles and retrieve role-specific certification lists. Ensure unauthorized role associations are prevented."
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Education Module",
+        "description": "Standardised academic representation (UK CV compatible).",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "details": "Fields: Degree, Field of Study, Institution, Location, Start Year – End Year, Grade / Classification (optional), Relevant Coursework (optional, selectable bullets).",
+        "testStrategy": "Verify education entries can be CRUD; UK-compatible format; coursework as selectable bullets.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Design Education Module Database Schema",
+            "description": "Define the database table structure for storing education entries, including fields like Degree, Field of Study, Institution, Location, Start Year, End Year, Grade/Classification, and Relevant Coursework.",
+            "dependencies": [],
+            "details": "Create a new database table (e.g., 'education_entries') with columns for 'id', 'user_id', 'degree' (string), 'field_of_study' (string), 'institution' (string), 'location' (string), 'start_year' (integer), 'end_year' (integer, nullable), 'grade_classification' (string, nullable), and 'relevant_coursework' (e.g., JSON array or a separate linked table for bullets). Ensure appropriate data types, constraints, and indexing.",
+            "status": "pending",
+            "testStrategy": "Review the proposed schema definition with a database expert or team lead to ensure correctness, scalability, and adherence to best practices. Verify data types, nullability, and relationships."
+          },
+          {
+            "id": 2,
+            "title": "Implement Education Module Backend API (CRUD)",
+            "description": "Develop the backend API endpoints to perform Create, Read, Update, and Delete (CRUD) operations for education entries, interacting with the defined database schema.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create API routes (e.g., POST /api/education, GET /api/education/{id}, PUT /api/education/{id}, DELETE /api/education/{id}) to manage education records. Implement input validation for all fields, ensuring data integrity and handling of optional fields. Integrate with the database using an ORM or direct queries.",
+            "status": "pending",
+            "testStrategy": "Use API testing tools (e.g., Postman, Insomnia) or write unit/integration tests to verify each CRUD endpoint. Test with valid and invalid data, edge cases (e.g., missing optional fields), and verify correct HTTP status codes and response payloads."
+          },
+          {
+            "id": 3,
+            "title": "Develop Frontend UI for Education Entry Management",
+            "description": "Build the user interface components for adding new education entries, editing existing ones, and displaying the list of education records, including handling optional fields and selectable coursework bullets.",
+            "dependencies": [
+              2
+            ],
+            "details": "Develop a React/Vue/Angular component for an education form with input fields for Degree, Field of Study, Institution, Location, Start Year, End Year. Include a toggleable/optional input for Grade/Classification and a dynamic component to add/remove 'Relevant Coursework' bullet points. Implement a display component to list all education entries, allowing for editing and deletion.",
+            "status": "pending",
+            "testStrategy": "Manually test the UI for responsiveness, form submission, data display, and interaction with optional fields and coursework bullets. Verify client-side validation and ensure the UI reflects changes made via the API correctly."
+          },
+          {
+            "id": 4,
+            "title": "Integrate Education Data with CV Export Module",
+            "description": "Modify the CV generation logic to retrieve and format education entries according to UK CV standards, including proper display of optional fields and coursework bullets.",
+            "dependencies": [
+              3
+            ],
+            "details": "Access the education data via the implemented backend API. Implement formatting rules within the CV Export Module to present the education information clearly and concisely, adhering to UK CV conventions (e.g., chronological order, consistent date formats, clear separation of fields). Ensure optional grade/classification and relevant coursework bullets are correctly rendered.",
+            "status": "pending",
+            "testStrategy": "Generate sample CVs (PDF/DOCX) with various education entries, including scenarios with and without optional fields and coursework. Visually inspect the output for correct formatting, UK CV compatibility, and accurate data representation."
+          },
+          {
+            "id": 5,
+            "title": "Conduct Comprehensive Testing and Refinement of Education Module",
+            "description": "Perform end-to-end testing of the entire Education Module, covering CRUD operations, data validation, UI/UX, UK CV compatibility, and coursework bullet functionality. Address any identified bugs or areas for improvement.",
+            "dependencies": [
+              4
+            ],
+            "details": "Execute a full test suite including unit tests for backend logic, integration tests for API-database interaction, and end-to-end tests covering UI interaction and CV generation. Verify data persistence, error handling, and UI responsiveness. Ensure all specified fields are correctly handled and displayed in the generated CV. Collect user feedback if applicable for UI/UX refinement.",
+            "status": "pending",
+            "testStrategy": "Develop a detailed test plan covering all requirements. Perform manual and automated tests. Verify data persistence, error handling, and UI responsiveness. Ensure all specified fields are correctly handled and displayed in the generated CV. Conduct user acceptance testing (UAT) with sample data."
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Volunteering Module",
+        "description": "Capture volunteering, NGO work, community contributions as first-class CV assets, independently selectable per role.",
+        "status": "pending",
+        "dependencies": [
+          2
+        ],
+        "priority": "high",
+        "details": "Treated as separate CV section. Main fields: Organization Name, Role/Position Title, Volunteering Type (NGO, Community, Academic, Open-source), Location (optional), Start Date – End Date, Description/Summary (short). Volunteering Bullet Sub-Module: Bullet Text, Associated Skills (linked to Skill Module), Tags (e.g., education, backend, outreach, automation), Active / Inactive flag.",
+        "testStrategy": "Verify volunteering section is modular, selectable per CV; bullets link to skills; ATS-safe and UK compliant.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Volunteering Module - Main Fields",
+            "description": "Implement organization, role, type, location, dates, description.",
+            "status": "pending",
+            "dependencies": [],
+            "priority": "high",
+            "details": "Fields: Organization Name, Role / Position Title, Volunteering Type (NGO, Community, Academic, Open-source), Location (optional), Start Date – End Date, Description / Summary (short).",
+            "testStrategy": "Verify volunteering entries can be CRUD with all main fields."
+          },
+          {
+            "id": 2,
+            "title": "Volunteering Bullet Sub-Module",
+            "description": "Implement bullets with linked skills and tags.",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "priority": "high",
+            "details": "Fields: Bullet Text, Associated Skills (linked to Skill Module), Tags (e.g., education, backend, outreach, automation), Active / Inactive flag.",
+            "testStrategy": "Verify bullets can be added; link to skills; individually selectable."
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "System Configuration Module",
+        "description": "Non-content settings for the application.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "medium",
+        "details": "Fields: Default CV template, Default section order, Export preferences, Language (English – UK).",
+        "testStrategy": "Verify config can be set and persists; applied to new CVs and exports.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define System Configuration Schema and Model",
+            "description": "Create the database schema and ORM model for storing system-wide configuration settings, including default CV template, section order, export preferences, and language.",
+            "dependencies": [],
+            "details": "Design a database table (e.g., 'SystemConfig') with fields for 'default_cv_template_id' (integer, foreign key), 'default_section_order' (JSON array), 'export_preferences' (JSON object), and 'language_code' (string, e.g., 'en-UK'). Ensure appropriate data types and constraints for each field.",
+            "status": "pending",
+            "testStrategy": "Verify the database table and ORM model are correctly defined and can store the specified configuration fields. Use database migrations and model tests."
+          },
+          {
+            "id": 2,
+            "title": "Develop Backend API for Configuration Management",
+            "description": "Implement RESTful API endpoints for creating, reading, updating, and deleting (CRUD) system configuration settings.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implement API routes such as GET /api/config (read), PUT /api/config (update), and POST /api/config (initial creation if needed). Ensure proper authentication and authorization for these endpoints, allowing only authorized users to modify settings.",
+            "status": "pending",
+            "testStrategy": "Use API testing tools (e.g., Postman, curl) to verify CRUD operations on the system configuration via the API. Check for correct data persistence and retrieval, and validate authorization rules."
+          },
+          {
+            "id": 3,
+            "title": "Build Frontend UI for Configuration Settings",
+            "description": "Create a user interface (UI) page or section where administrators can view and modify the system configuration settings.",
+            "dependencies": [
+              2
+            ],
+            "details": "Develop a dedicated page in the frontend application with input fields for Default CV Template selection (dropdown), drag-and-drop or ordered list for Default Section Order, form fields for Export Preferences (e.g., PDF format, margin settings), and a dropdown for Language selection (initially 'English - UK'). Connect these UI elements to the backend API for data submission and retrieval.",
+            "status": "pending",
+            "testStrategy": "Manually test the UI to ensure all configuration fields can be updated and saved successfully. Verify that changes are reflected in the backend and persist across sessions. Check for input validation and user feedback."
+          },
+          {
+            "id": 4,
+            "title": "Integrate Default CV Template and Section Order Application",
+            "description": "Integrate the configured default CV template and section order settings into the CV creation and editing workflows.",
+            "dependencies": [
+              3
+            ],
+            "details": "Modify the CV generation module to automatically apply the 'default_cv_template_id' and 'default_section_order' when a new CV is created. Ensure that users can override these defaults if desired during the CV creation process. This involves updating the logic where new CVs are initialized.",
+            "status": "pending",
+            "testStrategy": "Create a new CV and verify that it uses the configured default template and section order. Change the defaults via the UI and create another CV to ensure the new defaults are applied correctly. Test overriding defaults."
+          },
+          {
+            "id": 5,
+            "title": "Implement Export Preferences and Language Application",
+            "description": "Apply the configured export preferences to the CV export functionality and ensure the selected language (English - UK) is used for UI and content where applicable.",
+            "dependencies": [
+              3
+            ],
+            "details": "Modify the CV export module to use the 'export_preferences' (e.g., PDF settings, font choices, page size) when generating exported CVs. For the 'language_code', ensure the frontend UI and any dynamic content rendering respects the 'en-UK' locale for date formatting, currency, and specific text where internationalization is implemented.",
+            "status": "pending",
+            "testStrategy": "Export a CV and verify that the export preferences (e.g., PDF format, margins, font) are correctly applied. Check UI elements and any dynamic text for correct 'English - UK' localization and formatting. Test different export preference settings."
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "ATS & UK CV Rules Engine",
+        "description": "Ensure output compliance with UK and ATS standards.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "details": "Rules: UK CV format (no photo, no DOB, no gender); ATS-safe layout; Section order configurable; One-page or two-page constraint; No graphics, icons, or tables (MVP).",
+        "testStrategy": "Verify generated CVs comply with all rules; section order configurable; layout is ATS-safe.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement UK CV Format Compliance Rules",
+            "description": "Develop and integrate rules to ensure generated CVs comply with UK standards, specifically disallowing photos, date of birth, and gender information.",
+            "dependencies": [],
+            "details": "Create validation logic or rendering rules that prevent the inclusion of personal photos, date of birth fields, and gender information in the final CV output. This might involve filtering data from the master profile or preventing input in the first place.",
+            "status": "pending",
+            "testStrategy": "Generate CVs with and without these data points to confirm they are never present in the UK format output. Verify error messages or warnings if a user attempts to include them."
+          },
+          {
+            "id": 2,
+            "title": "Develop ATS-Safe Layout Enforcement",
+            "description": "Implement a layout engine or styling rules that ensure the generated CV is easily parsable by Applicant Tracking Systems (ATS), avoiding complex formatting that can cause parsing errors.",
+            "dependencies": [],
+            "details": "Focus on using standard fonts, clear headings, simple bullet points, and avoiding complex multi-column layouts or text boxes that often confuse ATS. This involves defining a strict CSS or rendering template for the CV output.",
+            "status": "pending",
+            "testStrategy": "Use an ATS simulator or a simple text parser to verify the readability and extractability of information from generated CVs. Check for common ATS parsing pitfalls."
+          },
+          {
+            "id": 3,
+            "title": "Implement Configurable Section Order",
+            "description": "Enable users to define and reorder the sections of their CV (e.g., Experience, Education, Skills) according to their preferences.",
+            "dependencies": [],
+            "details": "Develop a user interface component (e.g., drag-and-drop list) that allows users to arrange the order of major CV sections. The backend must store this order and the rendering engine must respect it when generating the CV.",
+            "status": "pending",
+            "testStrategy": "Verify that changing the section order in the UI correctly reflects in the generated CV output. Test various permutations of section order."
+          },
+          {
+            "id": 4,
+            "title": "Enforce One-Page or Two-Page CV Constraint",
+            "description": "Implement logic to allow users to choose between a one-page or two-page CV and ensure the generated output adheres to this page limit.",
+            "dependencies": [],
+            "details": "Provide a toggle or selection for users to specify their preferred page limit. The rendering engine must then attempt to fit the content within this constraint, potentially by adjusting font sizes, spacing, or suggesting content reduction if overflow occurs.",
+            "status": "pending",
+            "testStrategy": "Generate CVs with varying amounts of content for both one-page and two-page settings. Verify that the page count is respected and content is not cut off unexpectedly."
+          },
+          {
+            "id": 5,
+            "title": "Restrict Non-Textual Elements (MVP)",
+            "description": "Implement rules to prevent the inclusion of graphics, icons, or tables in the generated CV output, aligning with ATS-safe and minimalist design principles for the MVP.",
+            "dependencies": [],
+            "details": "Ensure that the rendering pipeline explicitly filters out or prevents the insertion of any image files, icon fonts, or HTML table structures. This rule applies to all sections of the CV to maintain a clean, text-only format.",
+            "status": "pending",
+            "testStrategy": "Attempt to insert graphics, icons, or tables through various means (if possible) and verify they do not appear in the final CV output. Confirm that only plain text and standard formatting elements are present."
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Role / CV Assembly Module",
+        "description": "Enable manual, role-based CV creation without rewriting content.",
+        "status": "pending",
+        "dependencies": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "priority": "high",
+        "details": "Create new CV instance. Select: Skills, Experience bullets, Projects, Certifications. Reorder sections manually. Save CV as named version (e.g., 'Java Developer – UK – Feb 2026').",
+        "testStrategy": "Verify user can create CV, select modules, reorder sections, and save named version.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create CV Instance",
+            "description": "Implement ability to create a new CV instance.",
+            "status": "pending",
+            "dependencies": [],
+            "priority": "high",
+            "details": "Create a new CV instance from scratch.",
+            "testStrategy": "Verify new CV can be created."
+          },
+          {
+            "id": 2,
+            "title": "Module Selection",
+            "description": "Select Skills, Experience bullets, Projects, Certifications for the CV.",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "priority": "high",
+            "details": "Select from stored modules: Skills, Experience bullets, Projects, Certifications.",
+            "testStrategy": "Verify selected content appears in CV preview."
+          },
+          {
+            "id": 3,
+            "title": "Section Reordering",
+            "description": "Reorder sections manually.",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "priority": "high",
+            "details": "Allow manual reordering of CV sections.",
+            "testStrategy": "Verify section order can be changed and persists."
+          },
+          {
+            "id": 4,
+            "title": "Save Named Version",
+            "description": "Save CV as named version.",
+            "status": "pending",
+            "dependencies": [
+              3
+            ],
+            "priority": "high",
+            "details": "Save CV as named version (e.g., 'Java Developer – UK – Feb 2026').",
+            "testStrategy": "Verify CV can be saved with custom name; loadable later."
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "CV Export Module",
+        "description": "Generate final artefacts in PDF and DOCX formats.",
+        "status": "pending",
+        "dependencies": [
+          9,
+          10
+        ],
+        "priority": "high",
+        "details": "Supported Outputs: PDF (primary), DOCX (editable). Export Controls: Filename auto-generated, Timestamped versions, Regenerable from saved configuration.",
+        "testStrategy": "Verify PDF and DOCX export; filename auto-generated; timestamped; regenerable from saved config.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "PDF Export",
+            "description": "Implement PDF export as primary format.",
+            "status": "pending",
+            "dependencies": [],
+            "priority": "high",
+            "details": "PDF output as primary export format; ATS-safe.",
+            "testStrategy": "Verify PDF exports correctly; ATS-parseable."
+          },
+          {
+            "id": 2,
+            "title": "DOCX Export",
+            "description": "Implement DOCX export as editable format.",
+            "status": "pending",
+            "dependencies": [],
+            "priority": "high",
+            "details": "DOCX output for editable format.",
+            "testStrategy": "Verify DOCX exports; editable in Word."
+          },
+          {
+            "id": 3,
+            "title": "Export Controls",
+            "description": "Filename auto-generated, timestamped, regenerable.",
+            "status": "pending",
+            "dependencies": [
+              1,
+              2
+            ],
+            "priority": "high",
+            "details": "Filename auto-generated; Timestamped versions; Regenerable from saved configuration.",
+            "testStrategy": "Verify filenames include timestamp; can regenerate from saved CV config."
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "Containerisation & Deployment",
+        "description": "Entire system Docker-based with single command startup.",
+        "status": "pending",
+        "dependencies": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "priority": "high",
+        "details": "Entire system must be Docker-based. Single command startup (docker compose up). No manual dependency setup. Environment consistency guaranteed.",
+        "testStrategy": "Verify docker compose up starts the system; no manual setup required; consistent across environments.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Docker Configuration",
+            "description": "Create Dockerfile and docker-compose for the system.",
+            "status": "pending",
+            "dependencies": [],
+            "priority": "high",
+            "details": "Entire system must be Docker-based.",
+            "testStrategy": "Verify Docker builds successfully."
+          },
+          {
+            "id": 2,
+            "title": "Single Command Startup",
+            "description": "docker compose up starts the full system.",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "priority": "high",
+            "details": "Single command startup (docker compose up).",
+            "testStrategy": "Verify docker compose up brings up entire system."
+          },
+          {
+            "id": 3,
+            "title": "Dependency & Environment Setup",
+            "description": "No manual dependency setup; environment consistency.",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "priority": "high",
+            "details": "No manual dependency setup. Environment consistency guaranteed.",
+            "testStrategy": "Verify fresh clone can run with only docker compose up."
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "created": "2026-02-07T02:59:59.037Z",
+      "description": "Tasks for master context"
+    }
+  }
+}

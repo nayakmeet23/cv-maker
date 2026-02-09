@@ -1,0 +1,110 @@
+{% extends "base_sidebar.html" %}
+
+{% block title %}Dashboard - CV Maker Platform{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Welcome back, <span id="dashboard-user-name">User</span>!</h1>
+        <p>Complete your profile to build your CV</p>
+    </div>
+
+    <!-- Overall Progress -->
+    <div class="progress-section">
+        <div class="progress-label">
+            <h3>Profile Completion</h3>
+            <span class="progress-percentage" id="overall-completion">0%</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-bar-fill" id="overall-progress-bar" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <a href="/profile" class="stat-card" id="profile-card">
+            <div class="stat-card-header">
+                <div class="stat-card-icon blue">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <span class="stat-card-completion" id="profile-completion">0%</span>
+            </div>
+            <div class="stat-card-body">
+                <h3>Profile</h3>
+                <p class="stat-card-count" id="profile-count">0 items added</p>
+            </div>
+            <svg class="stat-card-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </a>
+
+        <a href="/experience" class="stat-card" id="experience-card">
+            <div class="stat-card-header">
+                <div class="stat-card-icon green">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                </div>
+                <span class="stat-card-completion" id="experience-completion">0%</span>
+            </div>
+            <div class="stat-card-body">
+                <h3>Experience</h3>
+                <p class="stat-card-count" id="experience-count">0 items added</p>
+            </div>
+            <svg class="stat-card-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </a>
+
+        <a href="/skills" class="stat-card" id="skills-card">
+            <div class="stat-card-header">
+                <div class="stat-card-icon purple">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                        <path d="M2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                    </svg>
+                </div>
+                <span class="stat-card-completion" id="skills-completion">0%</span>
+            </div>
+            <div class="stat-card-body">
+                <h3>Skills</h3>
+                <p class="stat-card-count" id="skills-count">0 items added</p>
+            </div>
+            <svg class="stat-card-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </a>
+
+        <a href="/education" class="stat-card" id="education-card">
+            <div class="stat-card-header">
+                <div class="stat-card-icon orange">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    </svg>
+                </div>
+                <span class="stat-card-completion" id="education-completion">0%</span>
+            </div>
+            <div class="stat-card-body">
+                <h3>Education</h3>
+                <p class="stat-card-count" id="education-count">0 items added</p>
+            </div>
+            <svg class="stat-card-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

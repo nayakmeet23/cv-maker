@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - CV Maker Platform{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-8) var(--space-4);
+    }
+
+    .auth-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: var(--space-8);
+        max-width: 420px;
+        width: 100%;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: var(--space-6);
+    }
+
+    .auth-header h1 {
+        font-size: 2rem;
+        margin-bottom: var(--space-2);
+        color: var(--primary);
+    }
+
+    .auth-header p {
+        color: var(--gray-600);
+    }
+
+    .form-group {
+        margin-bottom: var(--space-4);
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: var(--space-2);
+        font-weight: 500;
+        color: var(--gray-700);
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: var(--space-3);
+        border: 1px solid var(--gray-300);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .form-group small {
+        display: block;
+        margin-top: var(--space-2);
+        color: var(--gray-500);
+        font-size: 0.875rem;
+    }
+
+    .error-message {
+        background: #fee;
+        color: #c33;
+        padding: var(--space-3);
+        border-radius: 8px;
+        margin-bottom: var(--space-4);
+        display: none;
+    }
+
+    .error-message.show {
+        display: block;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: var(--space-3);
+        margin-top: var(--space-4);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: var(--space-6);
+        color: var(--gray-600);
+    }
+
+    .auth-footer a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Create Account</h1>
+            <p>Start building amazing CVs today</p>
+        </div>
+
+        <div id="error-message" class="error-message"></div>
+
+        <form id="signup-form">
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" required placeholder="John Doe"
+                    autocomplete="name" />
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required placeholder="you@example.com"
+                    autocomplete="email" />
+            </div>
+
+            <div class="form-group">
+                <label for="mobile_number">Mobile Number (Optional)</label>
+                <input type="tel" id="mobile_number" name="mobile_number" placeholder="+44 7700 900000"
+                    autocomplete="tel" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required minlength="8" placeholder="••••••••"
+                    autocomplete="new-password" />
+                <small>Minimum 8 characters</small>
+            </div>
+
+            <div class="form-group">
+                <label for="password_confirm">Confirm Password</label>
+                <input type="password" id="password_confirm" name="password_confirm" required minlength="8"
+                    placeholder="••••••••" autocomplete="new-password" />
+            </div>
+
+            <button type="submit" class="btn btn-primary submit-btn">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account? <a href="/login">Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/auth.js"></script>
+<script>
+    // Redirect if already logged in
+    redirectIfAuthenticated();
+
+    const signupForm = document.getElementById('signup-form');
+    const errorMessage = document.getElementById('error-message');
+
+    signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const fullName = document.getElementById('full_name').value;
+        const email = document.getElementById('email').value;
+        const mobileNumber = document.getElementById('mobile_number').value || null;
+        const password = document.getElementById('password').value;
+        const passwordConfirm = document.getElementById('password_confirm').value;
+
+        // Validate password match
+        if (password !== passwordConfirm) {
+            errorMessage.textContent = 'Passwords do not match';
+            errorMessage.classList.add('show');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/v1/auth/signup', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    full_name: fullName,
+                    email: email,
+                    mobile_number: mobileNumber,
+                    password: password
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success && data.data.access_token) {
+                // Store token
+                setToken(data.data.access_token);
+
+                // Redirect to dashboard
+                window.location.href = '/dashboard';
+            } else {
+                // Show error
+                errorMessage.textContent = data.error || 'Signup failed. Please try again.';
+                errorMessage.classList.add('show');
+            }
+        } catch (error) {
+            console.error('Signup error:', error);
+            errorMessage.textContent = 'An error occurred. Please try again.';
+            errorMessage.classList.add('show');
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Home - CV Maker Platform{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Build Perfect CVs,<br>Save Hours of Work</h1>
+        <p>
+            Store your career data once. Generate unlimited tailored, ATS-friendly CVs
+            by selecting relevant modules. No more rewriting from scratch.
+        </p>
+        <div class="cta-buttons">
+            <a href="/login" class="btn btn-primary">Get Started</a>
+            <a href="/login" class="btn btn-secondary">Setup Profile</a>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="features">
+        <h2 class="text-center mb-8">Why CV Maker Platform?</h2>
+        <div class="grid grid-3">
+            <div class="card">
+                <h3>🎯 Modular Content</h3>
+                <p>
+                    Break down your career into reusable blocks—skills, experiences,
+                    projects, certifications. Select what's relevant for each role.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>🇬🇧 UK CV Compliant</h3>
+                <p>
+                    Automatically formatted to UK standards. No photos, no DOB,
+                    no personal data that shouldn't be there.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>🤖 ATS-Optimized</h3>
+                <p>
+                    Clean, machine-readable format that passes ATS scanners.
+                    No fancy graphics that break automated systems.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>📄 Multi-Format Export</h3>
+                <p>
+                    Generate both PDF (for submissions) and DOCX (for quick edits).
+                    Timestamped versions for easy tracking.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>💾 Store Once, Use Forever</h3>
+                <p>
+                    Enter your career data one time. Reuse across unlimited CVs.
+                    Update once, reflect everywhere.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>🐳 Docker-Ready</h3>
+                <p>
+                    One command to start: <code
+                        style="background: var(--gray-100); padding: 2px 6px; border-radius: 4px;">docker compose up</code>
+                    No dependency hell. Works everywhere.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Start Guide -->
+    <section class="quick-start mt-8">
+        <h2 class="text-center mb-8">Get Started in 3 Steps</h2>
+        <div class="grid grid-3">
+            <div class="card">
+                <div style="font-size: 3rem; margin-bottom: var(--space-4);">1️⃣</div>
+                <h3>Build Your Profile</h3>
+                <p>
+                    Add your contact info, skills, experiences, projects,
+                    certifications, and education.
+                </p>
+                <a href="/login" class="btn btn-secondary" style="margin-top: var(--space-4);">Get Started</a>
+            </div>
+
+            <div class="card">
+                <div style="font-size: 3rem; margin-bottom: var(--space-4);">2️⃣</div>
+                <h3>Select Modules</h3>
+                <p>
+                    Choose relevant content blocks for each specific job role.
+                    Tailor your CV in minutes.
+                </p>
+                <a href="/login" class="btn btn-secondary" style="margin-top: var(--space-4);">Get Started</a>
+            </div>
+
+            <div class="card">
+                <div style="font-size: 3rem; margin-bottom: var(--space-4);">3️⃣</div>
+                <h3>Export & Apply</h3>
+                <p>
+                    Generate professional PDF or editable DOCX.
+                    Download and start applying.
+                </p>
+                <a href="/login" class="btn btn-secondary" style="margin-top: var(--space-4);">Get Started</a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
